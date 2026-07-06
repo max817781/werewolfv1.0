@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>狼人殺網頁主持器 v0.0.11.3.1 Stream-safe Simple Host Layout</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-phase="waiting" data-dev-mode="false">
+  <main class="app">
+    <header class="hero">
+      <p class="eyebrow">Werewolf Web Host</p>
+      <h1>狼人殺網頁主持器 v0.0.11.3.1</h1>
+      <p class="subtitle">Stream-safe Simple Host Layout｜直播安全簡化主持介面</p>
+    </header>
+
+    <!-- 1. 獨立純實況看板視角 (當 URL 帶有 ?view=display 時顯示) -->
+    <section id="publicDisplayShell" class="public-display-shell" style="display: none;">
+      <!-- 由 JavaScript 動態渲染公開資訊面板 -->
+    </section>
+
+    <!-- 2. 一頁式整合主持視角 (預設 view=host 時顯示) -->
+    <div id="streamSafeHostShell" class="stream-safe-host-shell">
+      <!-- 上方：Public Battle Board 公開戰況板 -->
+      <section id="publicBattleBoard" class="public-battle-board">
+        戰況板載入中...
+      </section>
+
+      <!-- 下方：Simple Host Controls 簡化主持操作區 -->
+      <section id="simpleHostControls" class="simple-host-controls">
+        主持操作區載入中...
+      </section>
+    </div>
+
+    <!-- 3. 舊版相容與行動端容器 (預設收合或隱藏，作為相容層) -->
+    <section id="mobileGameShell" class="mobile-game-shell" style="display: none;">
+      <div id="mobileGameArea" class="mobile-game-area"></div>
+    </section>
+
+    <!-- 4. 舊版面板 (保留結構供 DEV 模式與相容性使用，預設隱藏) -->
+    <div id="legacyPanelsContainer" style="display: none;">
+      <section class="panel legacy-panel">
+        <h2>新增玩家</h2>
+        <div class="input-row">
+          <input
+            id="playerNameInput"
+            type="text"
+            placeholder="輸入玩家名稱，例如：小草"
+            autocomplete="off"
+          />
+          <button id="addPlayerButton" type="button">新增玩家</button>
+        </div>
+        <p class="hint">目前標準支援 6 / 8 / 10 人局。最多可輸入 10 位玩家。遊戲開始後會鎖定玩家名單。</p>
+      </section>
+
+      <section class="panel legacy-panel">
+        <div class="section-title-row">
+          <h2>玩家列表</h2>
+          <span id="playerCountBadge" class="badge">0 人</span>
+        </div>
+        <ul id="playerList" class="player-list empty">
+          <li>還沒有玩家，先新增幾位吧。</li>
+        </ul>
+      </section>
+      <section class="panel legacy-panel phase-panel">
+        <div class="section-title-row">
+          <h2>遊戲狀態</h2>
+          <span id="phaseBadge" class="badge">等待玩家</span>
+        </div>
+        <p id="dayNumberText" class="phase-day">目前天數：第 0 天</p>
+        <p id="phaseDescription" class="phase-description">
+          請新增標準 6 / 8 / 10 位玩家後開始遊戲。
+        </p>
+      </section>
+      <section class="panel legacy-panel host-guide-panel">
+        <div class="section-title-row">
+          <h2>主持人下一步提示</h2>
+          <span id="hostGuideBadge" class="badge muted">等待開始</span>
+        </div>
+        <div id="hostGuideArea" class="host-guide-area">
+          <p>新增標準 6 / 8 / 10 位玩家後，按「開始遊戲」。</p>
+        </div>
+      </section>
+      <section class="panel legacy-panel">
+        <h2>操作</h2>
+        <div class="button-row">
+          <button id="startGameButton" type="button" class="primary">開始遊戲</button>
+          <button id="nextPhaseButton" type="button">進入下一階段</button>
+          <button id="fillTestPlayersButton" type="button">快速填入 6 人測試</button>
+          <button id="resetGameButton" type="button" class="danger">重新開始</button>
+        </div>
+        <p id="messageBox" class="message" aria-live="polite"></p>
+      </section>
+      <section class="panel legacy-panel result-panel">
+        <div class="section-title-row">
+          <h2>身分分配結果</h2>
+          <span class="badge muted">測試版會全部顯示</span>
+        </div>
+        <div id="resultArea" class="result-area empty">
+          還沒有結果。新增標準 6 / 8 / 10 位玩家後，按「開始遊戲」。
+        </div>
+      </section>
+      <section class="panel legacy-panel night-action-panel">
+        <div class="section-title-row">
+          <h2>夜晚行動面板</h2>
+          <span id="nightActionBadge" class="badge muted">未開放</span>
+        </div>
+        <div id="nightActionArea" class="night-action-area empty">
+          進入夜晚階段後，這裡會開放狼人擊殺操作。
+        </div>
+      </section>
+      <section class="panel legacy-panel morning-announcement-panel">
+        <div class="section-title-row">
+          <h2>白天公告 / 夜晚結果</h2>
+          <span id="morningAnnouncementBadge" class="badge muted">尚無結果</span>
+        </div>
+        <div id="morningAnnouncementArea" class="morning-announcement-area empty">
+          尚無夜晚結果。
+        </div>
+      </section>
+      <section class="panel legacy-panel host-panel">
+        <div class="section-title-row">
+          <h2>主持 / 測試操作面板</h2>
+          <span class="badge muted">單機測試用</span>
+        </div>
+        <div id="hostPanelArea" class="host-panel-area empty">
+          遊戲開始後，這裡可以手動標記死亡或復活玩家。
+        </div>
+      </section>
+      <section class="panel legacy-panel vote-panel">
+        <div class="section-title-row">
+          <h2>投票面板</h2>
+          <span id="voteProgressBadge" class="badge muted">未開始</span>
+        </div>
+        <div id="votePanelArea" class="vote-panel-area empty">
+          進入投票階段後，這裡會開放投票操作。
+        </div>
+      </section>
+      <section class="panel legacy-panel vote-result-panel">
+        <div class="section-title-row">
+          <h2>投票結果</h2>
+          <span class="badge muted">最近一次</span>
+        </div>
+        <div id="voteResultArea" class="vote-result-area empty">
+          尚無投票結果。
+        </div>
+      </section>
+      <section class="panel legacy-panel death-log-panel">
+        <div class="section-title-row">
+          <h2>死亡紀錄</h2>
+          <span id="deathLogBadge" class="badge muted">0 筆</span>
+        </div>
+        <div id="deathLogArea" class="death-log-area empty">
+          尚無死亡紀錄。
+        </div>
+      </section>
+    </div>
+
+    <!-- 5. DEV_MODE 開發者測試工具 (僅在帶有 ?dev=true 時顯示) -->
+    <section id="devModeSection" class="panel dev-panel" style="display: none;">
+      <details open>
+        <summary>
+          <span>DEV_MODE 開發者測試工具</span>
+          <span class="summary-hint">單機測試用，可展開 / 收合</span>
+        </summary>
+        <div id="devPanelArea" class="dev-panel-area">
+          DEV_MODE 載入中。
+        </div>
+      </details>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
